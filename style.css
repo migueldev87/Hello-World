@@ -1,0 +1,92 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f4f8;
+    color: #333;
+}
+
+header {
+    background: #171c35;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.destaque {
+    background: linear-gradient(135deg, #5146e5, #8b5cf6);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.destaque h2 {
+    margin-bottom: 10px;
+}
+
+.musicas {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #00000010;
+}
+
+.musicas h2 {
+    margin-bottom: 20px;
+}
+
+.musica {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px;
+    border-bottom: 1px solid #eee;
+    transition: 0.3s;
+}
+
+.musica:hover {
+    background: #f5f3ff;
+    transform: translateX(5px);
+}
+
+.musica h3 {
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.musica p {
+    color: #777;
+    font-size: 14px;
+}
+
+.tom {
+    background: #ede9fe;
+    color: #6d28d9;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
