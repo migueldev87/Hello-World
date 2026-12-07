@@ -1,14 +1,311 @@
+
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>projeto Neymar copa 2026</title>
+    <title>Meu Repertório | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
- <p>Hello World</p>   
-</body>
-<footer>
 
-</footer>
+<div class="sidebar">
+    <h2 class="logo">♫ Repertório</h2>
+
+    <nav>
+        <a href="#dashboard" class="active">▦ Dashboard</a>
+        <a href="#musicas">♫ Minhas músicas</a>
+        <a href="#setlist">☷ Setlist</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <p>Meu painel musical</p>
+        <span>Versão 1.0</span>
+    </div>
+</div>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Meu repertório</h1>
+            <p>Gerencie suas músicas e apresentações.</p>
+        </div>
+
+        <div class="user">
+            <div class="avatar">M</div>
+            <span>Meu perfil</span>
+        </div>
+    </header>
+
+    <section id="dashboard" class="stats">
+
+        <div class="stat-card">
+            <span>Total de músicas</span>
+            <h2 id="totalMusicas">0</h2>
+            <p>No seu repertório</p>
+        </div>
+
+        <div class="stat-card">
+            <span>Artistas</span>
+            <h2 id="totalArtistas">0</h2>
+            <p>Artistas cadastrados</p>
+        </div>
+
+        <div class="stat-card">
+            <span>Músicas no setlist</span>
+            <h2 id="totalSetlist">0</h2>
+            <p>Para suas apresentações</p>
+        </div>
+
+    </section>
+
+    <section id="musicas" class="content">
+
+        <div class="section-header">
+            <div>
+                <h2>Biblioteca musical</h2>
+                <p>Organize todas as suas músicas.</p>
+            </div>
+
+            <button class="btn-primary" onclick="abrirFormulario()">
+                + Nova música
+            </button>
+        </div>
+
+        <div class="search">
+            <input
+                type="text"
+                id="pesquisa"
+                placeholder="Pesquisar música ou artista..."
+                oninput="renderizarMusicas()"
+            >
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>MÚSICA</th>
+                        <th>ARTISTA</th>
+                        <th>TONALIDADE</th>
+                        <th>AÇÕES</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaMusicas"></tbody>
+            </table>
+        </div>
+
+        <p id="vazio" class="empty">
+            Nenhuma música cadastrada ainda.
+        </p>
+
+    </section>
+
+    <section id="setlist" class="content setlist-section">
+        <div class="section-header">
+            <div>
+                <h2>Meu setlist</h2>
+                <p>Organize as músicas da sua apresentação.</p>
+            </div>
+        </div>
+
+        <div id="listaSetlist" class="setlist-list">
+            <p class="empty">Nenhuma música adicionada ao setlist.</p>
+        </div>
+    </section>
+
+</main>
+
+<!-- MODAL DE CADASTRO -->
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Nova música</h2>
+            <button class="close" onclick="fecharFormulario()">×</button>
+        </div>
+
+        <form id="formMusica">
+
+            <label>Nome da música</label>
+            <input type="text" id="nome" placeholder="Ex: Evidências" required>
+
+            <label>Artista</label>
+            <input type="text" id="artista" placeholder="Ex: Chitãozinho & Xororó" required>
+
+            <label>Tonalidade</label>
+            <select id="tom" required>
+                <option value="">Selecione o tom</option>
+                <option>C</option>
+                <option>C#</option>
+                <option>D</option>
+                <option>D#</option>
+                <option>E</option>
+                <option>F</option>
+                <option>F#</option>
+                <option>G</option>
+                <option>G#</option>
+                <option>A</option>
+                <option>A#</option>
+                <option>B</option>
+                <option>Am</option>
+                <option>Bm</option>
+                <option>Cm</option>
+                <option>Dm</option>
+                <option>Em</option>
+                <option>Fm</option>
+                <option>Gm</option>
+            </select>
+
+            <button type="submit" class="btn-primary">
+                Salvar música
+            </button>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    let musicas = JSON.parse(localStorage.getItem("musicas")) || [];
+    let setlist = JSON.parse(localStorage.getItem("setlist")) || [];
+
+    function salvarDados() {
+        localStorage.setItem("musicas", JSON.stringify(musicas));
+        localStorage.setItem("setlist", JSON.stringify(setlist));
+    }
+
+    function abrirFormulario() {
+        document.getElementById("modal").classList.add("show");
+    }
+
+    function fecharFormulario() {
+        document.getElementById("modal").classList.remove("show");
+    }
+
+    document.getElementById("formMusica").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const musica = {
+            id: Date.now(),
+            nome: document.getElementById("nome").value.trim(),
+            artista: document.getElementById("artista").value.trim(),
+            tom: document.getElementById("tom").value
+        };
+
+        musicas.push(musica);
+        salvarDados();
+        renderizarMusicas();
+        fecharFormulario();
+        this.reset();
+    });
+
+    function renderizarMusicas() {
+        const lista = document.getElementById("listaMusicas");
+        const busca = document.getElementById("pesquisa").value.toLowerCase();
+
+        const filtradas = musicas.filter(m =>
+            m.nome.toLowerCase().includes(busca) ||
+            m.artista.toLowerCase().includes(busca)
+        );
+
+        lista.innerHTML = "";
+
+        filtradas.forEach(m => {
+            lista.innerHTML += `
+                <tr>
+                    <td><strong>${escapar(m.nome)}</strong></td>
+                    <td>${escapar(m.artista)}</td>
+                    <td><span class="tom">${escapar(m.tom)}</span></td>
+                    <td class="actions">
+                        <button onclick="adicionarSetlist(${m.id})" title="Adicionar ao setlist">＋</button>
+                        <button onclick="excluirMusica(${m.id})" title="Excluir música">🗑</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("vazio").style.display =
+            filtradas.length ? "none" : "block";
+
+        atualizarDashboard();
+        renderizarSetlist();
+    }
+
+    function escapar(valor) {
+        return String(valor).replace(/[&<>"']/g, c => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[c]);
+    }
+
+    function excluirMusica(id) {
+        if (!confirm("Deseja excluir esta música?")) return;
+
+        musicas = musicas.filter(m => m.id !== id);
+        setlist = setlist.filter(item => item !== id);
+
+        salvarDados();
+        renderizarMusicas();
+    }
+
+    function adicionarSetlist(id) {
+        if (setlist.includes(id)) {
+            alert("Essa música já está no setlist!");
+            return;
+        }
+
+        setlist.push(id);
+        salvarDados();
+        renderizarMusicas();
+    }
+
+    function removerSetlist(id) {
+        setlist = setlist.filter(item => item !== id);
+        salvarDados();
+        renderizarMusicas();
+    }
+
+    function renderizarSetlist() {
+        const lista = document.getElementById("listaSetlist");
+
+        const selecionadas = setlist
+            .map(id => musicas.find(m => m.id === id))
+            .filter(Boolean);
+
+        if (!selecionadas.length) {
+            lista.innerHTML = '<p class="empty">Nenhuma música adicionada ao setlist.</p>';
+            return;
+        }
+
+        lista.innerHTML = selecionadas.map((m, i) => `
+            <div class="setlist-item">
+                <span class="number">${i + 1}</span>
+                <div class="setlist-info">
+                    <strong>${escapar(m.nome)}</strong>
+                    <span>${escapar(m.artista)} · Tom ${escapar(m.tom)}</span>
+                </div>
+                <button onclick="removerSetlist(${m.id})">Remover</button>
+            </div>
+        `).join("");
+    }
+
+    function atualizarDashboard() {
+        document.getElementById("totalMusicas").textContent = musicas.length;
+
+        const artistas = new Set(musicas.map(m => m.artista.toLowerCase()));
+        document.getElementById("totalArtistas").textContent = artistas.size;
+
+        document.getElementById("totalSetlist").textContent = setlist.length;
+    }
+
+    renderizarMusicas();
+</script>
+
+</body>
 </html>
